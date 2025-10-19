@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Món quà nhỏ 💞</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      font-family: 'Poppins', sans-serif;
+      background: black;
+      color: white;
+      text-align: center;
+    }
+
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+    }
+
+    #textBox {
+      position: absolute;
+      top: 40%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 50px;
+      color: white;
+      font-weight: bold;
+      z-index: 2;
+      text-shadow: 0 0 20px #ff9ecb, 0 0 40px #ff66a3;
+    }
+
+    .btn {
+      position: absolute;
+      top: 65%;
+      font-size: 28px;
+      font-weight: bold;
+      padding: 15px 35px;
+      border-radius: 30px;
+      border: none;
+      color: white;
+      cursor: pointer;
+      box-shadow: 0 0 20px rgba(255,255,255,0.7);
+      transition: 0.3s;
+      z-index: 3;
+    }
+
+    #openGift {
+      left: 40%;
+      background-color: #ff4081;
+      display: none;
+    }
+
+    #openGift:hover {
+      background-color: #ff66a3;
+      transform: scale(1.05);
+    }
+
+    #noGift {
+      left: 60%;
+      background-color: #777;
+      display: none;
+    }
+
+    #musicToggle {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: #222;
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 25px;
+      font-size: 18px;
+      cursor: pointer;
+      box-shadow: 0 0 10px #ff9ecb;
+      transition: 0.3s;
+      z-index: 4;
+    }
+
+    #musicToggle:hover {
+      background-color: #444;
+    }
+
+    #video {
+      display: none;
+      width: 100vw;
+      height: 100vh;
+      object-fit: cover;
+      z-index: 5;
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="rainCanvas"></canvas>
+  <div id="textBox"></div>
+
+  <!-- Nút chọn -->
+  <button id="openGift" class="btn">🎁 Mở quà</button>
+  <button id="noGift" class="btn">🚫 Không mở</button>
+
+  <!-- Nút bật / tắt nhạc -->
+  <button id="musicToggle">🔊 Bật nhạc</button>
+
+  <!-- Video -->
+  <video id="video" src="./1.mov" controls></video>
+  <script>
+    // --- NỀN MƯA CHỮ ---
+    const canvas = document.getElementById('rainCanvas');
+    const ctx = canvas.getContext('2d');
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    const letters = 'I LOVE U'.split('');
+    const fontSize = 16;
+    let columns = Math.floor(window.innerWidth / fontSize);
+    const drops = Array(columns).fill(1);
+
+    function drawRainBackground() {
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
+ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+// Tạo dải màu neon lung linh
+const colors = ['#00ffff', '#ff6ec7', '#b26bff', '#fff27a', '#00ff9f'];
+let gradient = ctx.createLinearGradient(0, 0, canvas.width, 0);
+gradient.addColorStop(0, colors[Math.floor(Math.random() * colors.length)]);
+gradient.addColorStop(0.5, colors[Math.floor(Math.random() * colors.length)]);
+gradient.addColorStop(1, colors[Math.floor(Math.random() * colors.length)]);
+
+// Tạo ánh sáng neon quanh chữ
+ctx.shadowBlur = 20;
+ctx.shadowColor = '#ff69b4';
+ctx.fillStyle = gradient;
+     ctx.fillStyle = colors[Math.floor(Math.random() * colors.length)];
+      ctx.font = fontSize + 'px Arial';
+      for (let i = 0; i < drops.length; i++) {
+        const text = letters[Math.floor(Math.random() * letters.length)];
+        ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+        if (drops[i] * fontSize > canvas.height || Math.random() > 0.95) drops[i] = 0;
+        drops[i]++;
+      }
+    }
+    setInterval(drawRainBackground, 50);
+
+    // --- NHẠC NỀN ---
+    const audio = new Audio("./Love.mp3");
+    audio.loop = true;
+    const musicToggle = document.getElementById("musicToggle");
+    let isPlaying = false;
+
+    musicToggle.addEventListener("click", () => {
+      if (isPlaying) {
+        audio.pause();
+        musicToggle.textContent = "🔇 Bật nhạc";
+      } else {
+        audio.play();
+        musicToggle.textContent = "🔊 Tắt nhạc";
+      }
+      isPlaying = !isPlaying;
+    });
+
+    // --- HIỆU ỨNG CHỮ ---
+    const messages = [
+      "Này, các bạn ơi 👋",
+      "Bọn tớ có món quà muốn tặng",
+      "Hy vọng mọi người sẽ thích 💕",
+      "Cùng mở quà nào 😘"
+    ];
+
+    const textBox = document.getElementById("textBox");
+    let msgIndex = 0;
+
+    function typeMessage(msg, callback) {
+      let i = 0;
+      textBox.textContent = "";
+      const interval = setInterval(() => {
+        textBox.textContent += msg[i];
+        i++;
+        if (i >= msg.length) {
+          clearInterval(interval);
+          setTimeout(callback, 1500);
+        }
+      }, 100);
+    }
+
+    function showMessages() {
+      if (msgIndex < messages.length) {
+        typeMessage(messages[msgIndex], () => {
+          msgIndex++;
+          showMessages();
+        });
+      } else {
+        document.getElementById("openGift").style.display = "inline-block";
+        document.getElementById("noGift").style.display = "inline-block";
+      }
+    }
+
+    // --- NÚT MỞ QUÀ ---
+    document.getElementById("openGift").addEventListener("click", () => {
+      audio.pause();
+      musicToggle.style.display = "none";
+      document.getElementById("openGift").style.display = "none";
+      document.getElementById("noGift").style.display = "none";
+      textBox.style.display = "none";
+      canvas.style.display = "none";
+      const video = document.getElementById("video");
+      video.style.display = "block";
+      video.play();
+    });
+
+    // --- NÚT KHÔNG MỞ (CHẠY TRỐN VUI NHỘN) ---
+    const noGift = document.getElementById("noGift");
+    let runSpeed = 1;
+    noGift.addEventListener("mouseover", () => {
+      runSpeed += 0.3;
+      const maxX = window.innerWidth - noGift.offsetWidth;
+      const maxY = window.innerHeight - noGift.offsetHeight;
+      const randomX = Math.random() * maxX;
+      const randomY = Math.random() * maxY;
+      noGift.style.transition = `all ${Math.max(0.2, 1 / runSpeed)}s ease`;
+      noGift.style.left = randomX + "px";
+      noGift.style.top = randomY + "px";
+      noGift.animate([
+        { transform: 'scale(1)' },
+        { transform: 'scale(1.15)' },
+        { transform: 'scale(1)' }
+      ], { duration: 200 });
+    });
+
+    // --- VIDEO KẾT THÚC ---
+    const video = document.getElementById("video");
+    video.addEventListener("ended", () => {
+      window.location.href = "next.html";
+    });
+
+    // --- BẮT ĐẦU ---
+    window.onload = showMessages;
+  </script>
+
+</body>
+</html>
